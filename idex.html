@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hadith Generator</title>
+
+    <!-- React + Babel + TailwindCDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-gradient-to-b from-sky-50 to-white min-h-screen flex items-center justify-center">
+    <div id="root" class="w-full max-w-3xl p-4"></div>
+
+    <script type="text/babel">
+      const HADITHS = [
+        {
+          ar: "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ",
+          en: " Prophet Muhammad (peace be upon him)said:Actions are judged by intentions. .",
+        },
+        {
+          ar: "خَيْرُكُمْ أَحْسَنُكُمْ أَخْلَاقًا",
+          en: "Prophet Muhammad (peace be upon him)said:The best among you are those who have the best manners and character.",
+        },
+        {
+          ar: "مَنْ لَا يَرْحَمْ لَا يُرْحَمْ",
+          en: "Prophet Muhammad (peace be upon him)said:He who does not show mercy to others will not be shown mercy.",
+        },
+        {
+          ar: "طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ",
+          en: "Prophet Muhammad (peace be upon him)said:Seeking knowledge is an obligation upon every Muslim.",
+        },
+        {
+          ar: "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ صَدَقَةٌ",
+          en: "Prophet Muhammad (peace be upon him)said:Your smile for your brother is charity..",
+        },
+      ];
+
+      function HadithApp() {
+        const [hadith, setHadith] = React.useState(HADITHS[0]);
+
+        function generateHadith() {
+          const random = HADITHS[Math.floor(Math.random() * HADITHS.length)];
+          setHadith(random);
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("حديث جديد", { body: random.en });
+          }
+        }
+
+        // Ask notification permission & auto-generate every 3 hours
+        React.useEffect(() => {
+          if ("Notification" in window && Notification.permission === "default") {
+            Notification.requestPermission();
+          }
+          const interval = setInterval(generateHadith, 3 * 60 * 60 * 1000);
+          return () => clearInterval(interval);
+        }, []);
+
+        // Copy Arabic + English
+        function copyHadith() {
+          navigator.clipboard.writeText(`${hadith.ar}\n${hadith.en}`);
+          alert("Copied to clipboard!");
+        }
+
+        // Read aloud (Arabic first, then English)
+        function readHadith() {
+          const synth = window.speechSynthesis;
+          synth.cancel(); // stop previous speech
+          const utterAr = new SpeechSynthesisUtterance(hadith.ar);
+          utterAr.lang = "ar-SA";
+
+          const utterEn = new SpeechSynthesisUtterance(hadith.en);
+          utterEn.lang = "en-US";
+
+          synth.speak(utterAr);
+          utterAr.onend = () => synth.speak(utterEn);
+        }
+
+        return (
+          <div className="relative bg-white shadow-lg rounded-3xl p-8 text-center border border-gray-100">
+            <div className="absolute top-4 left-4 flex space-x-2 space-x-reverse">
+              <button
+                onClick={copyHadith}
+                className="bg-gray-100 hover:bg-gray-200 text-sm px-3 py-1 rounded-lg"
+              >
+                copy
+              </button>
+              <button
+                onClick={readHadith}
+                className="bg-gray-100 hover:bg-gray-200 text-sm px-3 py-1 rounded-lg"
+              >
+                listen
+              </button>
+            </div>
+
+            <h1 className="text-3xl font-bold text-sky-700 mb-6" dir="ltr">
+              Hadith Generator
+            </h1>
+
+            <blockquote className="border-l-4 border-sky-400 bg-sky-50 rounded-xl p-6 text-right">
+              <p className="text-2xl font-semibold mb-3 leading-relaxed">{hadith.ar}</p>
+              <hr className="my-4 border-gray-200" />
+              <p className="text-lg text-gray-700" dir="ltr">{hadith.en}</p>
+            </blockquote>
+
+            <button
+              onClick={generateHadith}
+              className="mt-6 px-6 py-3 bg-sky-600 text-white font-medium rounded-xl hover:bg-sky-700 transition"
+            >
+              🔄 Generate New Hadith
+            </button>
+
+            <p className="text-sm text-gray-500 mt-4" dir="ltr">
+              Generates a new hadith every 1 hours (while page is open)
+            </p>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<HadithApp />);
+    </script>
+  </body>
+</html>
+
+
